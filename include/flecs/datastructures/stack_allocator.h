@@ -40,7 +40,9 @@ typedef struct ecs_stack_t {
 #define FLECS_STACK_PAGE_OFFSET ECS_ALIGN(ECS_SIZEOF(ecs_stack_page_t), 16)
 
 /** Size of usable data within a stack page. */
+#ifndef FLECS_STACK_PAGE_SIZE
 #define FLECS_STACK_PAGE_SIZE (1024 - FLECS_STACK_PAGE_OFFSET)
+#endif
 
 /** Initialize a stack allocator.
  *
