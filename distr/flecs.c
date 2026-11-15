@@ -90553,6 +90553,15 @@ bool flecs_query_tree_up_not(
         return true;
     }
 
+    /* HK: a self|up Not term must also reject entities that own the id. The
+     * per-entity walk below only checks parents, so test the table first. */
+    if (self && !redo) {
+        ecs_id_t id = flecs_query_op_get_id(op, ctx);
+        if (ecs_search(ctx->world, range.table, id, NULL) != -1) {
+            return false;
+        }
+    }
+
     return flecs_query_tree_up_rows(op, redo, ctx, range, true, true);
 }
 
