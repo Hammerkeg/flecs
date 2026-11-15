@@ -2621,7 +2621,11 @@ typedef struct ecs_stack_t {
 #define FLECS_STACK_PAGE_OFFSET ECS_ALIGN(ECS_SIZEOF(ecs_stack_page_t), 16)
 
 /** Size of usable data within a stack page. */
+/* HK: overridable from the build (HkFlecs.Build.cs). The operation context of a query iterator with five or more plan operations
+ * does not fit a 1 KB page and is allocated with malloc on each iteration. */
+#ifndef FLECS_STACK_PAGE_SIZE
 #define FLECS_STACK_PAGE_SIZE (1024 - FLECS_STACK_PAGE_OFFSET)
+#endif
 
 /** Initialize a stack allocator.
  *

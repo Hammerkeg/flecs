@@ -79315,6 +79315,16 @@ static void flecs_query_cache_on_rematch_event(
 
     ecs_world_t *world = it->world;
 
+    /* Hk patch: ecs_fini discards every operation that is queued after it sets
+     * EcsWorldFini, so a revalidation event that is queued then is never
+     * delivered. Without this return, the OnRemove pass of ecs_fini queues one
+     * event for each traversal path from a removed target to a table of this
+     * cache (the DependsOn paths of a pipeline query that still exists), which
+     * can exhaust the command queue. */
+    if (ecs_get_world(world)->flags & EcsWorldFini) {
+        return;
+    }
+
     if (it->table->flags & EcsTableHasParent) {
         const ecs_term_t *term = &o->query->terms[it->term_index];
         if (term->trav == EcsChildOf) {
