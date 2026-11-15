@@ -26528,14 +26528,14 @@ conditional_t<Move, ecs_move_t, ecs_copy_t> transfer(ecs_flags32_t& flags) {
             T *dst = static_cast<T*>(dst_ptr);
             auto src = static_cast<conditional_t<Move, T*, const T*>>(src_ptr);
             for (int32_t i = 0; i < count; i ++) {
-                using Value = conditional_t<Move, T&&, const T&>;
+                using SrcRef = conditional_t<Move, T&&, const T&>;
                 if constexpr (Destroy && !Construct && is_trivially_move_assignable_v<T>) {
                     dst[i].~T();
                 }
                 if constexpr (Construct) {
-                    FLECS_PLACEMENT_NEW(&dst[i], T(static_cast<Value>(src[i])));
+                    FLECS_PLACEMENT_NEW(&dst[i], T(static_cast<SrcRef>(src[i])));
                 } else {
-                    dst[i] = static_cast<Value>(src[i]);
+                    dst[i] = static_cast<SrcRef>(src[i]);
                 }
                 if constexpr (Destroy && (Construct || !is_trivially_move_assignable_v<T>)) {
                     src[i].~T();
