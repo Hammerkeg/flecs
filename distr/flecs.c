@@ -91278,6 +91278,13 @@ bool flecs_query_tree_up_not(
         return true;
     }
 
+    if (self && !redo) {
+        ecs_id_t id = flecs_query_op_get_id(op, ctx);
+        if (ecs_search(ctx->world, range.table, id, NULL) != -1) {
+            return false;
+        }
+    }
+
     return flecs_query_tree_up_rows(op, redo, ctx, range, true, true);
 }
 
